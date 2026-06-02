@@ -11,16 +11,22 @@
     "customApiKey": "",
     "apiKeys": [
       {
-        "id": "key_1780369860290",
-        "key": "AQ.Ab8RN6IOKj3Cz62NPXfrzggX00qET8nvhJ7M-UxCnq-fxOH5zw",
+        "id": "key_1780371492261",
+        "key": "AQ.Ab8RN6ISS-yUtHhunpDyDfBBNG7H1YWUShi-xKshTGYOzRXTrw",
         "status": "active",
         "label": "مفتاح 1",
-        "errorReason": "",
-        "failCount": 0
+        "errorReason": ""
+      },
+      {
+        "id": "key_1780371545501",
+        "key": "AQ.Ab8RN6ISS-yUtHhunpDyDfBBNG7H1YWUShi-xKshTGYOzRXTrw",
+        "status": "waiting",
+        "label": "مفتاح 2",
+        "errorReason": ""
       }
     ],
     "nvidiaApiKey": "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",
-    "textProvider": "alibaba-qwen",
+    "textProvider": "google-gemini",
     "soundFxVolume": 0.5,
     "showAgentLogs": true,
     "alibabaApiKey": "sk-ws-H.HRLREX.Lmxb.MEYCIQDSYN_wZzIxe3pI-YssZpUityUxT_UBffGg6QInTOd0LQIhAIBASRD4pfpnbBTY9pNE6Gbl5XuOJufQwemANndr3TOF",
@@ -28,5 +34,121 @@
     "alibabaTtsEnabled": false,
     "alibabaImageEnabled": false
   },
-  "projects": []
+  "projects": [
+    {
+      "id": "ep_1780371237331",
+      "title": "الحب في عصر الذكاء الاصطناعي",
+      "topic": "الحب",
+      "category": "tech",
+      "accentDialect": "egyptian",
+      "hosts": [
+        {
+          "id": "hisham",
+          "name": "هشام",
+          "role": "مقدم رئيسي - خبير تكنولوجيا",
+          "avatar": "https://example.com/avatars/hisham.png",
+          "gender": "male",
+          "voiceName": "egyptian-male-1",
+          "pitch": 0,
+          "speed": 1
+        },
+        {
+          "id": "charon",
+          "name": "كارون",
+          "role": "محلل سلوكي رقمي",
+          "avatar": "https://example.com/avatars/charon.png",
+          "gender": "male",
+          "voiceName": "egyptian-male-2",
+          "pitch": -2,
+          "speed": 1.1
+        },
+        {
+          "id": "layan",
+          "name": "ليان",
+          "role": "عالمة بيانات وعلاقات اجتماعية",
+          "avatar": "https://example.com/avatars/layan.png",
+          "gender": "female",
+          "voiceName": "egyptian-female-1",
+          "pitch": 2,
+          "speed": 1
+        }
+      ],
+      "segments": [
+        {
+          "id": "seg1",
+          "speakerId": "hisham",
+          "speakerName": "هشام",
+          "textClassic": "مرحباً بكم في حلقة جديدة من بودكاست \"رقميًا\"! اليوم موضوعنا حساس، عميق، وبلاش نخلي التكنولوجيا تخليه جاف... الحديث عن الحب!",
+          "textDialect": "أهلاً بكم في حلقة جديدة من بودكاست \"رقميًا\"! النهاردة هنتكلم عن موضوع حساس، عميق، ومفيش داعي إن التكنولوجيا تخليه جاف... هنتكلم عن الحب!",
+          "dialect": "egyptian",
+          "tone": "مشوّق",
+          "isGenerating": false
+        },
+        {
+          "id": "seg2",
+          "speakerId": "charon",
+          "speakerName": "كارون",
+          "textClassic": "الحب؟! يا هشام، إحنا عايشين في عصر الخوارزميات... حتى مشاعرك ممكن تُحسب بدقة!",
+          "textDialect": "الحب؟! يا هشام، إحنا عايشين في زمن الخوارزميات... حتى مشاعرك ممكن تحسبها بدقة!",
+          "dialect": "egyptian",
+          "tone": "ساخر قليلاً",
+          "isGenerating": false
+        },
+        {
+          "id": "seg3",
+          "speakerId": "layan",
+          "speakerName": "ليان",
+          "textClassic": "بس يا كارون، هل يمكن لخوارزمية أن تفهم نظرة العين اللي بتسبق الكلمات؟ أو صمت القلب لما يشوف الشخص المفضل؟",
+          "textDialect": "بس يا كارون، إزاي الخوارزمية هتفهم نظرة العين اللي بتيجي قبل الكلام؟ ولا الصمت اللي بيحصل في القلب لما تشوف شخص معين؟",
+          "dialect": "egyptian",
+          "tone": "عاطفي",
+          "isGenerating": false
+        },
+        {
+          "id": "seg4",
+          "speakerId": "hisham",
+          "speakerName": "هشام",
+          "textClassic": "بالضبط! التكنولوجيا بقت وسيط... مواعدة عبر التطبيقات، رسائل ذكية، وحتى شات بوتات بتقدّم نصائح عاطفية!",
+          "textDialect": "أيوه! التكنولوجيا بقت وسيط... بنتقابل على التطبيقات، بنكتب رسائل ذكية، ولسه في شات بوتات بتعطينا نصائح في الحب!",
+          "dialect": "egyptian",
+          "tone": "متحمس",
+          "isGenerating": false
+        },
+        {
+          "id": "seg5",
+          "speakerId": "charon",
+          "speakerName": "كارون",
+          "textClassic": "والله حتى في تجارب على ذكاء اصطناعي يكتب رسائل حب أعمق من اللي بكتبه البشر!",
+          "textDialect": "والله فيه تجارب على ذكاء اصطناعي بيكتب رسائل حب أعمق من اللي البشر نفسهم بيكتبوها!",
+          "dialect": "egyptian",
+          "tone": "مستغرب",
+          "isGenerating": false
+        },
+        {
+          "id": "seg6",
+          "speakerId": "layan",
+          "speakerName": "ليان",
+          "textClassic": "بس الحب مش كلمات... الحب تفاعل، طاقة، وجود. والذكاء الاصطناعي مهما تطور، ماقدرش يحس.",
+          "textDialect": "بس الحب مش مجرد كلمات... الحب تفاعل، طاقة، وجود. والذكاء الاصطناعي مهما يتطور، مش قادر يحس.",
+          "dialect": "egyptian",
+          "tone": "حازم وعاطفي",
+          "isGenerating": false
+        },
+        {
+          "id": "seg7",
+          "speakerId": "hisham",
+          "speakerName": "هشام",
+          "textClassic": "خلاصة الكلام؟ التكنولوجيا قد توصّلك للحب، لكنها مش هتحل محل القلب.",
+          "textDialect": "يعني في الآخر؟ التكنولوجيا ممكن توصّلك للحب، بس مش هتقدر تخلّي القلب يرتاح غير بالشخص الحقيقي.",
+          "dialect": "egyptian",
+          "tone": "حكيم",
+          "isGenerating": false
+        }
+      ],
+      "coverUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgNTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGEwYTBjIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTcxNzIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImFnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFlM2E4YSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzNiODJmNiIvPjwvbGluZWFyR3JhZGllbnQ+PGZpbHRlciBpZD0iZ2xvdyI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMzUiIHJlc3VsdD0iYiIvPjxmZUNvbXBvc2l0ZSBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJiIiBvcGVyYXRvcj0ib3ZlciIvPjwvZmlsdGVyPjxmaWx0ZXIgaWQ9InRnIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzIiByZXN1bHQ9ImIiLz48ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIiBmaWxsPSJ1cmwoI2JnKSIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjE4MCIgcj0iMTQwIiBmaWxsPSIjMWUzYThhIiBvcGFjaXR5PSIwLjI1IiBmaWx0ZXI9InVybCgjZ2xvdykiLz48cmVjdCB4PSIyNSIgeT0iMjUiIHdpZHRoPSI0NTAiIGhlaWdodD0iNDUwIiByeD0iMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuMDQiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDUsNTIpIiBvcGFjaXR5PSIwLjc1Ij48cmVjdCB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSIjNjBhNWZhIi8+PHRleHQgeD0iMTQiIHk9IjciIGZpbGw9IiM2MGE1ZmEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOSIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjAuMWVtIj5SVFggU1lTVEVNIDIwMjY8L3RleHQ+PC9nPjx0ZXh0IHg9IjQ1NSIgeT0iNTkiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOSIgZm9udC13ZWlnaHQ9IjUwMCIgb3BhY2l0eT0iMC41Ij5QT0RDQVNUIFNUVURJTzwvdGV4dD48dGV4dCB4PSI1MCUiIHk9IjE4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjI4IiBmaWx0ZXI9InVybCgjdGcpIj7Yp9mE2K3YqCDZgdmKINi52LXYsSDYp9mE2LDZg9in2KE8L3RleHQ+PHRleHQgeD0iNTAlIiB5PSIyMjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjgwMCIgZm9udC1zaXplPSIyOCIgZmlsdGVyPSJ1cmwoI3RnKSI+2KfZhNin2LXYt9mG2KfYudmKPC90ZXh0PjxyZWN0IHg9IjE4MCIgeT0iMzYwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjEuNSIgcng9IjEiIGZpbGw9InVybCgjYWcpIiBvcGFjaXR5PSIwLjciLz48dGV4dCB4PSI1MCUiIHk9IjM5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzljYTNhZiIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjEyIj7YqNirINit2YjYp9ix2Yog2LHZgtmF2Yog2LDZg9mKPC90ZXh0Pjwvc3ZnPg==",
+      "createdAt": 1780371237331,
+      "mode": "podcast",
+      "lastModified": 1780371234804
+    }
+  ]
 }

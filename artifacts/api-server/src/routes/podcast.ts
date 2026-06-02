@@ -102,17 +102,27 @@ interface ApiKeyInfo {
 
 function getApiKey(): string {
   const db = readDb();
+  const envKey = process.env.GEMINI_API_KEY || "";
+  // Env var always wins as direct override
+  if (envKey.trim()) return envKey.trim();
   const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
   const active = keys.find((k) => k.status === "active") || keys.find((k) => k.status === "waiting");
   if (active) return active.key;
-  return db.settings?.customApiKey || process.env.GEMINI_API_KEY || "";
+  return db.settings?.customApiKey || "";
 }
 
 async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>): Promise<T> {
   let attempts = 0;
   while (true) {
+    const envKey = (process.env.GEMINI_API_KEY || "").trim();
     const db = readDb();
     const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
+
+    // If env key exists, use it directly (no rotation needed)
+    if (envKey) {
+      const client = new GoogleGenAI({ apiKey: envKey });
+      return await fn(client);
+    }
 
     let activeIdx = keys.findIndex((k) => k.status === "active");
     if (activeIdx === -1) {
@@ -125,7 +135,18 @@ async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>
     }
 
     const candidate = activeIdx !== -1 ? keys[activeIdx] : null;
-    const keyStr = candidate ? candidate.key.trim() : (process.env.GEMINI_API_KEY || "");
+
+    // No usable key at all — fail fast with a clear message
+    if (!candidate) {
+      throw new Error(
+        "لا توجد مفاتيح Gemini API نشطة. أضف مفتاحاً جديداً من إعدادات الاستوديو، أو انتظر إعادة ضبط الكوتا اليومية، أو بدّل إلى محرك NVIDIA."
+      );
+    }
+
+    const keyStr = candidate.key.trim();
+    if (!keyStr) {
+      throw new Error("مفتاح API فارغ. يرجى إدخال مفتاح Gemini صحيح في الإعدادات.");
+    }
 
     const client = new GoogleGenAI({
       apiKey: keyStr,
@@ -138,32 +159,37 @@ async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>
       const msg = String(err?.message || err || "").toLowerCase();
       logger.warn({ err: msg }, "[rotation] Gemini call failed");
 
-      if (candidate) {
-        let newStatus: "exhausted" | "blocked" | "invalid" | null = null;
-        let reason = "";
+      let newStatus: "exhausted" | "blocked" | "invalid" | null = null;
+      let reason = "";
 
-        if (msg.includes("api_key_invalid") || msg.includes("invalid api key") || msg.includes("401") || msg.includes("unauthorized") || msg.includes("not found")) {
-          newStatus = "invalid"; reason = "اكسباير";
-        } else if (msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("429") || msg.includes("limit exceeded")) {
-          newStatus = "exhausted"; reason = "منتهي كوتا";
-        } else if (msg.includes("blocked") || msg.includes("permission_denied") || msg.includes("403") || msg.includes("forbidden")) {
-          newStatus = "blocked"; reason = "محظور";
-        }
+      // "unregistered callers" = empty/missing key, not the key's fault
+      if (msg.includes("unregistered callers") || msg.includes("establish") || msg.includes("identity")) {
+        newStatus = "invalid"; reason = "مفتاح فارغ أو غير صالح";
+      } else if (msg.includes("api_key_invalid") || msg.includes("invalid api key") || msg.includes("401") || msg.includes("unauthorized")) {
+        newStatus = "invalid"; reason = "مفتاح منتهي الصلاحية";
+      } else if (msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("429") || msg.includes("limit exceeded")) {
+        newStatus = "exhausted"; reason = "منتهي الكوتا اليومية";
+      } else if (msg.includes("blocked") || msg.includes("permission_denied") || msg.includes("403") || msg.includes("forbidden")) {
+        newStatus = "blocked"; reason = "محظور أو ممنوع";
+      }
 
-        if (newStatus) {
-          const freshDb = readDb();
-          const idx = freshDb.settings.apiKeys.findIndex((k: any) => k.id === candidate.id);
-          if (idx !== -1) {
-            freshDb.settings.apiKeys[idx].status = newStatus;
-            freshDb.settings.apiKeys[idx].errorReason = reason;
-            const nextIdx = freshDb.settings.apiKeys.findIndex((k: any) => k.status === "waiting");
-            if (nextIdx !== -1) freshDb.settings.apiKeys[nextIdx].status = "active";
-            writeDb(freshDb);
-            logger.info(`[rotation] Key ${candidate.label} → ${newStatus} (${reason}). Next key activated.`);
-          }
-          attempts++;
-          if (attempts < Math.max(10, keys.length + 1)) continue;
+      if (newStatus) {
+        const freshDb = readDb();
+        const idx = freshDb.settings.apiKeys.findIndex((k: any) => k.id === candidate.id);
+        if (idx !== -1) {
+          freshDb.settings.apiKeys[idx].status = newStatus;
+          freshDb.settings.apiKeys[idx].errorReason = reason;
+          const nextIdx = freshDb.settings.apiKeys.findIndex((k: any) => k.status === "waiting");
+          if (nextIdx !== -1) freshDb.settings.apiKeys[nextIdx].status = "active";
+          writeDb(freshDb);
+          logger.info(`[rotation] Key ${candidate.label} → ${newStatus} (${reason}).`);
         }
+        attempts++;
+        if (attempts < Math.max(10, keys.length + 1)) continue;
+        // All keys exhausted
+        throw new Error(
+          "استُنفدت جميع مفاتيح Gemini API. أضف مفاتيح جديدة أو انتظر تجديد الكوتا اليومية."
+        );
       }
       throw err;
     }

@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "studioName": "استوديو الأثير الرقمي الذكي 2026",
+    "primaryModel": "gemini-2.0-flash",
+    "backupModel": "gemini-1.5-flash",
+    "ttsSpeed": 1.1,
+    "ttsPitch": 1,
+    "enableTtsFallback": true,
+    "autoPlayNext": false,
+    "provider": "google-gemini",
+    "customApiKey": "",
+    "apiKeys": [
+      {
+        "id": "key_1780369073836",
+        "key": "AIzaSyCPltwMUflmxyTer64pX9eHLPYnWa2W4Qk",
+        "status": "exhausted",
+        "label": "مفتاح 1",
+        "errorReason": "منتهي كوتا"
+      },
+      {
+        "id": "key_1780369094268",
+        "key": "AIzaSyCcwLIcqXYfSFEOhoM8i9PLLivw8a2YZS0",
+        "status": "exhausted",
+        "label": "مفتاح 2",
+        "errorReason": "منتهي كوتا"
+      },
+      {
+        "id": "key_1780369120460",
+        "key": "AIzaSyD-xSNg6StX99n0OfOh8s7NGynxkbURk18",
+        "status": "exhausted",
+        "label": "مفتاح 3",
+        "errorReason": "منتهي كوتا"
+      },
+      {
+        "id": "key_1780369140068",
+        "key": "AIzaSyCSapHS1N7Dw5eN86xAVWtd02taWu8Ia40",
+        "status": "exhausted",
+        "label": "مفتاح 4",
+        "errorReason": "منتهي كوتا"
+      },
+      {
+        "id": "key_1780369154380",
+        "key": "AQ.Ab8RN6J68og0Od5FxujCVCHxSXzcA3SajmW6d7zh7Tk_lYXeKg",
+        "status": "invalid",
+        "label": "مفتاح 5",
+        "errorReason": "اكسباير"
+      }
+    ],
+    "nvidiaApiKey": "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",
+    "textProvider": "google-gemini",
+    "soundFxVolume": 0.5,
+    "showAgentLogs": true
+  },
+  "projects": []
+}

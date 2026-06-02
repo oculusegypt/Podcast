@@ -1,0 +1,99 @@
+اريد اضافة اكثر من شخصيه وليس الالتزام ب 2 فقط مع الالتزام التام بالشخصيه وصوتها واجعل Hisham الاولي وشارون هو الصوت الثاني اذا لم يتم تحديد صوت للرجل وكذلك الانثي كما هو واجعل السايد بار ثابت عندما ينتهي وفعل زر اعادة التوليد للصوت وامكانية تحديد اللهجه والسوت لكل مقطع في الترتيب مع اضافة هذه الاصوات الي قائمة الاصوات
+Cinematic & Majestic / أصوات سينمائية فخمة
+CINEMATIC
+Majid
+0.9x
+The Master Narrator / ماجد (صوت رخيم، فخم، مشوق وهادئ - الأفضل للروايات)
+CINEMATIC
+Omran
+0.85x
+Rough & Grand / عمران (صوت خشن، فخم، وعميق جداً للملاحم)
+CINEMATIC
+Jaber
+0.9x
+The Story Giant / جابر (نبرة قوية، حادة ومشوقة للسرد الدرامي)
+CINEMATIC
+Sultan
+0.85x
+Royal & Authoritative / سلطان (نبرة ملكية فخمة وهادئة جداً)
+Professional Narrators / رواة محترفون
+PRO
+Hassan
+0.95x
+Gravelly Storyteller / حسن (صوت رخيم بلمسة خشنة ممتعة للسرد)
+PRO
+Nidal
+0.95x
+Deep Master Narrator / نضال (صوت رخيم وفخم - نبرة احترافية تشبه Valentino)
+PRO
+Hisham
+1x
+Mysterious Storyteller / هشام (سرد غامض وجذاب للقصص القصيرة)
+PRO
+Basma
+1x
+Elegant Documentary / بسمة (نبرة وثائقية أنيقة وواضحة)
+Dramatic / دراما وتشويق
+Fares
+1x
+Heroic & Dramatic / فارس (صوت حماسي قوي للملاحم والدراما)
+Natural & Calm / طبيعي وهادئ
+Layan
+1.05x
+Interactive Story / ليان (سرد تفاعلي ممتع لقصص الأطفال)
+Noor
+1x
+Warm & Gentle / نور (نبرة دافئة مريحة للأذن)
+Samer
+1x
+Friendly Companion / سامر (صوت ودي وهادئ)
+Base Voices / الأصوات الأساسية
+Charon (Base)
+Deep & Steady
+Fenrir (Base)
+Strong & Powerful
+Kore (Base)
+Soothing & Soft
+Aoede (Base)
+Noble & Clear
+Puck (Base)
+Fast & Playful
+Zephyr (Base)
+Modern & Bright
+واريد تعديل مكان اضافة مفتاح ال API الخاص بجيميناي ليكون حقل لاضافة ليست من المفاتيح متتاليه وهو يتناوب عليهم بالترتيب يبدا من الاول وحين ينتهي الكوتا المجانيه او لاي سبب يتم اطفاءه ويظهر عليه تحذير انه انتهي ويتغبر لونه لرصاصي مع امكانية تعديله واما الذي يعمل حاليا فيظهر بعلامة صح واخضر والتالي او الذي في الانتظار يظهر ازر سماوي كل هذا باسلوب واستايل احترافي عصري وذكي ويظل يتناوب غلي المفاتيح واحد تلو الاخر وتحديد السبب بجانب كل مفتاح بكلمه واحده او رمز احترافي عصري ايا كان السبب انتهاء نهائي مؤقت ليعاد شحنه بالكوتا المجاني ام محظور ا اكسبير ايا انكان الحاله انت حترف وااريد تأكيد هل هذه النمازج nvidia
+NVIDIA
+Free Endpoint
+cosmos3-nano
+Generates physics-aware videos from text prompts or an image prompt for physical AI development.
+autonomous vehicles
++5
+Today
+nvidia
+NVIDIA
+Downloadable
+Free Endpoint
+cosmos3-nano-reasoner
+Vision language model that excels in understanding the physical world using structured reasoning on videos or images.
+video understanding
++8
+Today
+stepfun-ai
+Stepfun-ai
+Downloadable
+Free Endpoint
+step-3.7-flash
+A sparse MoE multimodal reasoning model good for enterprise, agentic and coding tasks.
+B200
++5
+823K
+4d
+يمكن استخدام ايا منها في توليد الصوت او الصور او النص العربي الاحترافي ام لا؟
+واذا كانت تعمل فقم بالاعتماد عليها كطبقة اتبار اخري بديلا مع جيميناي ويمكن تحديده من الاعدادات او من قسم التوجية
+ID
+e1d9f70e-fd23-4bab-a86b-d89a6f0c6141
+Name
+NVIDIABuild-Autogen-92
+Expiration
+12/01/2026
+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
+نفذ جميع الطلبات بالكامل وبشكل قيقي وشامل وباحترافيه تقنيه وبرمجيه وجوهريه عصريه زكيه بالكامل

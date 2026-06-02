@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "استوديو البودكاست الذكي"
+version = "1.0.0"
+id = "artifacts/podcast-studio"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19089
+
+[services.development]
+run = "pnpm --filter @workspace/podcast-studio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/podcast-studio", "run", "build" ]
+publicDir = "artifacts/podcast-studio/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19089"
+BASE_PATH = "/"

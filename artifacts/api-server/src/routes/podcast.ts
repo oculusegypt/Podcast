@@ -98,25 +98,35 @@ interface ApiKeyInfo {
   status: "active" | "waiting" | "exhausted" | "blocked" | "invalid";
   label: string;
   errorReason?: string;
+  lastFailedAt?: number;   // unix ms — for auto-recovery
+  failCount?: number;      // consecutive failures
 }
 
-function getApiKey(): string {
-  const db = readDb();
-  const envKey = process.env.GEMINI_API_KEY || "";
-  // Env var always wins as direct override
-  if (envKey.trim()) return envKey.trim();
+// Auto-recover exhausted/blocked keys after 6 hours (quota resets daily)
+const AUTO_RECOVER_MS = 6 * 60 * 60 * 1000;
+
+function autoRecoverKeys(db: any): boolean {
   const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
-  const active = keys.find((k) => k.status === "active") || keys.find((k) => k.status === "waiting");
-  if (active) return active.key;
-  return db.settings?.customApiKey || "";
+  const now = Date.now();
+  let changed = false;
+  for (const k of keys) {
+    if ((k.status === "exhausted" || k.status === "blocked") && k.lastFailedAt) {
+      if (now - k.lastFailedAt > AUTO_RECOVER_MS) {
+        k.status = "waiting";
+        k.errorReason = "";
+        k.failCount = 0;
+        changed = true;
+        logger.info(`[rotation] Auto-recovered key ${k.label} after ${Math.round((now - k.lastFailedAt) / 3600000)}h`);
+      }
+    }
+  }
+  return changed;
 }
 
 async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>): Promise<T> {
   let attempts = 0;
   while (true) {
     const envKey = (process.env.GEMINI_API_KEY || "").trim();
-    const db = readDb();
-    const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
 
     // If env key exists, use it directly (no rotation needed)
     if (envKey) {
@@ -124,6 +134,12 @@ async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>
       return await fn(client);
     }
 
+    // Load DB and auto-recover stale keys
+    const db = readDb();
+    if (autoRecoverKeys(db)) writeDb(db);
+    const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
+
+    // Pick best available key: active → waiting
     let activeIdx = keys.findIndex((k) => k.status === "active");
     if (activeIdx === -1) {
       activeIdx = keys.findIndex((k) => k.status === "waiting");
@@ -136,67 +152,117 @@ async function callGeminiWithRotation<T>(fn: (client: GoogleGenAI) => Promise<T>
 
     const candidate = activeIdx !== -1 ? keys[activeIdx] : null;
 
-    // No usable key at all — fail fast with a clear message
     if (!candidate) {
+      // Last resort: try any key that isn't explicitly "invalid"
+      const fallback = keys.find((k) => k.status !== "invalid" && k.key?.trim());
+      if (fallback) {
+        logger.warn("[rotation] All keys marked failed — retrying least-bad key");
+        fallback.status = "active";
+        db.settings.apiKeys = keys;
+        writeDb(db);
+        const client = new GoogleGenAI({ apiKey: fallback.key.trim() });
+        return await fn(client);
+      }
       throw new Error(
-        "لا توجد مفاتيح Gemini API نشطة. أضف مفتاحاً جديداً من إعدادات الاستوديو، أو انتظر إعادة ضبط الكوتا اليومية، أو بدّل إلى محرك NVIDIA."
+        "لا توجد مفاتيح Gemini API نشطة. يرجى إضافة مفتاح جديد من إعدادات الاستوديو، أو التبديل إلى محرك NVIDIA."
       );
     }
 
     const keyStr = candidate.key.trim();
     if (!keyStr) {
-      throw new Error("مفتاح API فارغ. يرجى إدخال مفتاح Gemini صحيح في الإعدادات.");
+      throw new Error("مفتاح API فارغ — يرجى إدخال مفتاح Gemini صحيح في الإعدادات.");
     }
 
-    const client = new GoogleGenAI({
-      apiKey: keyStr,
-      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-    });
+    const client = new GoogleGenAI({ apiKey: keyStr });
 
     try {
-      return await fn(client);
+      const result = await fn(client);
+      // Success — reset fail count
+      if ((candidate.failCount || 0) > 0) {
+        const freshDb = readDb();
+        const idx = freshDb.settings.apiKeys.findIndex((k: any) => k.id === candidate.id);
+        if (idx !== -1) {
+          freshDb.settings.apiKeys[idx].failCount = 0;
+          freshDb.settings.apiKeys[idx].errorReason = "";
+          writeDb(freshDb);
+        }
+      }
+      return result;
     } catch (err: any) {
       const msg = String(err?.message || err || "").toLowerCase();
-      logger.warn({ err: msg }, "[rotation] Gemini call failed");
+      logger.warn({ keyLabel: candidate.label, err: msg }, "[rotation] Gemini call failed");
 
       let newStatus: "exhausted" | "blocked" | "invalid" | null = null;
       let reason = "";
 
-      // "unregistered callers" = empty/missing key, not the key's fault
-      if (msg.includes("unregistered callers") || msg.includes("establish") || msg.includes("identity")) {
-        newStatus = "invalid"; reason = "مفتاح فارغ أو غير صالح";
-      } else if (msg.includes("api_key_invalid") || msg.includes("invalid api key") || msg.includes("401") || msg.includes("unauthorized")) {
-        newStatus = "invalid"; reason = "مفتاح منتهي الصلاحية";
-      } else if (msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("429") || msg.includes("limit exceeded")) {
+      if (
+        msg.includes("unregistered callers") ||
+        msg.includes("api_key_invalid") ||
+        msg.includes("invalid api key") ||
+        msg.includes("invalid_api_key") ||
+        msg.includes("401")
+      ) {
+        newStatus = "invalid"; reason = "مفتاح غير صالح أو منتهي الصلاحية";
+      } else if (
+        msg.includes("resource_exhausted") ||
+        msg.includes("quota") ||
+        msg.includes("429") ||
+        msg.includes("rate limit") ||
+        msg.includes("limit exceeded")
+      ) {
         newStatus = "exhausted"; reason = "منتهي الكوتا اليومية";
-      } else if (msg.includes("blocked") || msg.includes("permission_denied") || msg.includes("403") || msg.includes("forbidden")) {
-        newStatus = "blocked"; reason = "محظور أو ممنوع";
+      } else if (
+        msg.includes("permission_denied") ||
+        msg.includes("403") ||
+        msg.includes("forbidden") ||
+        msg.includes("blocked")
+      ) {
+        newStatus = "blocked"; reason = "ممنوع الوصول";
       }
 
       if (newStatus) {
         const freshDb = readDb();
         const idx = freshDb.settings.apiKeys.findIndex((k: any) => k.id === candidate.id);
         if (idx !== -1) {
+          const failCount = (freshDb.settings.apiKeys[idx].failCount || 0) + 1;
           freshDb.settings.apiKeys[idx].status = newStatus;
           freshDb.settings.apiKeys[idx].errorReason = reason;
+          freshDb.settings.apiKeys[idx].lastFailedAt = Date.now();
+          freshDb.settings.apiKeys[idx].failCount = failCount;
+          // Activate next waiting key
           const nextIdx = freshDb.settings.apiKeys.findIndex((k: any) => k.status === "waiting");
           if (nextIdx !== -1) freshDb.settings.apiKeys[nextIdx].status = "active";
           writeDb(freshDb);
-          logger.info(`[rotation] Key ${candidate.label} → ${newStatus} (${reason}).`);
+          logger.info(`[rotation] Key "${candidate.label}" → ${newStatus} (fail #${failCount}): ${reason}`);
         }
+
         attempts++;
-        if (attempts < Math.max(10, keys.length + 1)) continue;
-        // All keys exhausted
+        const maxAttempts = Math.max(keys.length + 1, 3);
+        if (attempts < maxAttempts) continue;
+
+        // All keys exhausted — throw meaningful error
         throw new Error(
-          "استُنفدت جميع مفاتيح Gemini API. أضف مفاتيح جديدة أو انتظر تجديد الكوتا اليومية."
+          newStatus === "exhausted"
+            ? `نفد رصيد كوتا Gemini API اليومية لجميع المفاتيح. الكوتا تُجدَّد تلقائياً كل 24 ساعة، أو يمكنك التبديل إلى محرك NVIDIA الآن.`
+            : `فشل الاتصال بـ Gemini API: ${reason}. يرجى التحقق من المفتاح في الإعدادات.`
         );
       }
+
+      // Unknown error — don't mark key, just propagate
       throw err;
     }
   }
 }
 
 // ─── NVIDIA NIM ───────────────────────────────────────────────────────────────
+// NVIDIA NIM model priority list — ordered best-for-Arabic first
+const NVIDIA_MODELS = [
+  "stepfun-ai/step-3.7-flash",          // StepFun best for Arabic/multilingual
+  "qwen/qwen3.5-397b-a17b",             // Qwen3.5 — excellent Arabic
+  "meta/llama-3.1-70b-instruct",        // Llama 3.1 70B — solid multilingual
+  "mistralai/mistral-large-2-instruct", // Mistral Large — strong Arabic
+];
+
 async function generateTextNvidia(prompt: string, systemInstruction: string, schema: any): Promise<string> {
   const db = readDb();
   const defaultKey = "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";
@@ -204,30 +270,232 @@ async function generateTextNvidia(prompt: string, systemInstruction: string, sch
 
   const fullPrompt = `${prompt}\n\nIMPORTANT: Return ONLY strictly valid JSON matching this schema. No markdown, no \`\`\`json, no explanations. Pure JSON.\nSchema:\n${JSON.stringify(schema, null, 2)}`;
 
-  const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+  let lastErr = "";
+  for (const model of NVIDIA_MODELS) {
+    try {
+      const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemInstruction },
+            { role: "user", content: fullPrompt },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.7,
+          max_tokens: 4000,
+        }),
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        lastErr = `NVIDIA ${model} failed ${res.status}: ${txt}`;
+        logger.warn({ model, status: res.status }, "[nvidia] model failed, trying next");
+        continue;
+      }
+
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) { lastErr = `No content from NVIDIA ${model}`; continue; }
+      logger.info({ model }, "[nvidia] success");
+      return text;
+    } catch (err: any) {
+      lastErr = `NVIDIA ${model} error: ${err?.message}`;
+      logger.warn({ model, err: err?.message }, "[nvidia] model threw, trying next");
+    }
+  }
+  throw new Error(`جميع نماذج NVIDIA فشلت. آخر خطأ: ${lastErr}`);
+}
+
+// ─── Alibaba Cloud DashScope ─────────────────────────────────────────────────
+// OpenAI-compatible base for text; dedicated endpoints for TTS and image
+const DASHSCOPE_BASE = "https://dashscope-intl.aliyuncs.com";
+
+// Best models from user's Alibaba quota list (ordered: quality → speed)
+const ALIBABA_TEXT_MODELS = [
+  "qwen3-max",           // Qwen3 Max — أقوى نموذج للجودة القصوى
+  "qwen3.7-max",         // Qwen3.7 Max — أحدث جيل من Qwen
+  "qwen3-235b-a22b",     // 235B parameters — نموذج ضخم جداً
+  "deepseek-v4-pro",     // DeepSeek V4 Pro — ممتاز للعربية
+  "deepseek-v4-flash",   // DeepSeek V4 Flash — سريع وقوي
+  "qwen3.5-flash",       // Qwen3.5 Flash — للاستجابات الفورية
+];
+
+// CosyVoice v2 Arabic voice mapping (our 18 voices → DashScope voice IDs)
+const COSYVOICE_VOICES: Record<string, string> = {
+  // Male voices
+  hisham: "longshu",   majid: "longchen",  omran: "longhua",
+  jaber:  "longjing",  sultan: "longchen", hassan: "longshu",
+  nidal:  "longhua",   fares: "longjing",  samer: "longchen",
+  charon: "longshu",   fenrir: "longhua",  zephyr: "longjing",
+  // Female voices
+  basma: "loongstella", layan: "longxiaochun", noor: "loongstella",
+  kore:  "longxiaomiao", aoede: "loongstella", puck: "longxiaochun",
+};
+
+async function generateTextAlibaba(
+  prompt: string,
+  systemInstruction: string,
+  schema: any,
+  preferredModel?: string
+): Promise<string> {
+  const db = readDb();
+  const key = (db.settings?.alibabaApiKey || "").trim();
+  if (!key) throw new Error("لم يتم إدخال مفتاح Alibaba Cloud API في الإعدادات");
+
+  const models = preferredModel
+    ? [preferredModel, ...ALIBABA_TEXT_MODELS.filter((m) => m !== preferredModel)]
+    : ALIBABA_TEXT_MODELS;
+
+  const fullPrompt = `${prompt}\n\nIMPORTANT: Return ONLY strictly valid JSON. No markdown, no \`\`\`json. Pure JSON.\nSchema: ${JSON.stringify(schema)}`;
+  let lastErr = "";
+
+  for (const model of models) {
+    try {
+      const res = await fetch(`${DASHSCOPE_BASE}/compatible-mode/v1/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemInstruction },
+            { role: "user",   content: fullPrompt },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.72,
+          max_tokens: 4000,
+        }),
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        lastErr = `Alibaba ${model} → ${res.status}: ${txt.slice(0, 200)}`;
+        logger.warn({ model, status: res.status }, "[alibaba-text] model failed, trying next");
+        continue;
+      }
+
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) { lastErr = `Empty response from ${model}`; continue; }
+      logger.info({ model }, "[alibaba-text] success");
+      return text;
+    } catch (err: any) {
+      lastErr = `${model}: ${err?.message}`;
+      logger.warn({ model, err: err?.message }, "[alibaba-text] threw, trying next");
+    }
+  }
+  throw new Error(`جميع نماذج Alibaba فشلت. آخر خطأ: ${lastErr}`);
+}
+
+async function generateAudioAlibaba(
+  text: string,
+  voiceId: string,
+  speed = 1.0,
+  tone = "normal"
+): Promise<string> {
+  const db = readDb();
+  const key = (db.settings?.alibabaApiKey || "").trim();
+  if (!key) throw new Error("لم يتم إدخال مفتاح Alibaba Cloud API");
+
+  const cosyVoice = COSYVOICE_VOICES[voiceId?.toLowerCase()] || "longshu";
+
+  // Emotion tags supported by CosyVoice v2
+  const toneTag: Record<string, string> = {
+    excited: "<|HAPPY|>", happy: "<|HAPPY|>", sad: "<|SAD|>",
+    angry: "<|ANGRY|>", dramatic: "<|SURPRISED|>", whisper: "<|FEARFUL|>",
+    serious: "<|DISGUST|>", normal: "",
+  };
+  const tag = toneTag[(tone || "normal").toLowerCase()] || "";
+  const finalText = tag ? `${tag}${text}` : text;
+
+  const res = await fetch(`${DASHSCOPE_BASE}/api/v1/services/audio/tts/call`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "X-DashScope-Async": "disable",
+    },
     body: JSON.stringify({
-      model: "stepfun/step-3.7-flash",
-      messages: [
-        { role: "system", content: systemInstruction },
-        { role: "user", content: fullPrompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.7,
-      max_tokens: 3500,
+      model: "cosyvoice-v2",
+      input: { text: finalText, voice: cosyVoice },
+      parameters: { format: "pcm", sample_rate: 24000, volume: 60, rate: speed },
     }),
   });
 
   if (!res.ok) {
     const txt = await res.text();
-    throw new Error(`NVIDIA NIM API failed ${res.status}: ${txt}`);
+    throw new Error(`CosyVoice TTS فشل ${res.status}: ${txt.slice(0, 300)}`);
   }
 
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content;
-  if (!text) throw new Error("No response from NVIDIA Step-3.7-Flash");
-  return text;
+  const contentType = res.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    const data = await res.json();
+    const audio = data?.output?.audio;
+    if (!audio) throw new Error("لا توجد بيانات صوتية في رد CosyVoice");
+    return audio;
+  }
+  const buffer = await res.arrayBuffer();
+  return Buffer.from(buffer).toString("base64");
+}
+
+async function generateCoverAlibaba(prompt: string): Promise<string> {
+  const db = readDb();
+  const key = (db.settings?.alibabaApiKey || "").trim();
+  if (!key) throw new Error("لم يتم إدخال مفتاح Alibaba Cloud API");
+
+  const visualPrompt = `Futuristic 3D podcast studio cover art: ${prompt}. Purple cyan neon lights, cyberpunk 2026 aesthetic, square format, no text, ultra HD 8K.`;
+
+  // Step 1: Submit async image generation task
+  const createRes = await fetch(`${DASHSCOPE_BASE}/api/v1/services/aigc/text2image/image-synthesis`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "X-DashScope-Async": "enable",
+    },
+    body: JSON.stringify({
+      model: "wanx2.1-t2i-turbo",
+      input: { prompt: visualPrompt },
+      parameters: { size: "1024*1024", n: 1, prompt_language: "en" },
+    }),
+  });
+
+  if (!createRes.ok) {
+    const txt = await createRes.text();
+    throw new Error(`Wanx إنشاء المهمة فشل ${createRes.status}: ${txt.slice(0, 300)}`);
+  }
+
+  const createData = await createRes.json();
+  const taskId = createData?.output?.task_id;
+  if (!taskId) throw new Error(`لا يوجد task_id من Wanx: ${JSON.stringify(createData?.output)}`);
+  logger.info({ taskId }, "[alibaba-image] task submitted, polling...");
+
+  // Step 2: Poll until SUCCEEDED (max ~60s)
+  let imageUrl = "";
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const pollRes = await fetch(`${DASHSCOPE_BASE}/api/v1/tasks/${taskId}`, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    const pd = await pollRes.json();
+    const status = pd?.output?.task_status;
+    logger.info({ taskId, status, attempt: i + 1 }, "[alibaba-image] poll");
+    if (status === "SUCCEEDED") {
+      imageUrl = pd?.output?.results?.[0]?.url || "";
+      break;
+    }
+    if (status === "FAILED") {
+      throw new Error(`Wanx image generation فشل: ${pd?.output?.message || "unknown"}`);
+    }
+  }
+
+  if (!imageUrl) throw new Error("Wanx image generation انتهى وقت الانتظار");
+
+  // Step 3: Fetch image → base64
+  const imgRes = await fetch(imageUrl);
+  const buf = await imgRes.arrayBuffer();
+  return Buffer.from(buf).toString("base64");
 }
 
 // ─── Shared schema builder ────────────────────────────────────────────────────
@@ -278,19 +546,32 @@ function buildPodcastSchema() {
 
 async function runScriptGeneration(prompt: string, systemInstruction: string, db: any): Promise<string> {
   const textProvider = db.settings?.textProvider || "google-gemini";
+  const alibabaModel = db.settings?.alibabaTextModel || "qwen3-max";
   const schema = buildPodcastSchema();
   let responseText = "";
   let lastError: any = null;
 
+  // ── Primary: NVIDIA ───────────────────────────────────────────────────────
   if (textProvider === "nvidia-stepfun") {
     try {
       responseText = await generateTextNvidia(prompt, systemInstruction, schema);
     } catch (err: any) {
-      logger.warn({ err: err?.message }, "[script] NVIDIA failed, falling back to Gemini");
+      logger.warn({ err: err?.message }, "[script] NVIDIA failed, will fallback");
       lastError = err;
     }
   }
 
+  // ── Primary: Alibaba Cloud (Qwen / DeepSeek) ──────────────────────────────
+  if (textProvider === "alibaba-qwen" && !responseText) {
+    try {
+      responseText = await generateTextAlibaba(prompt, systemInstruction, schema, alibabaModel);
+    } catch (err: any) {
+      logger.warn({ err: err?.message }, "[script] Alibaba failed, will fallback to Gemini");
+      lastError = err;
+    }
+  }
+
+  // ── Primary / Fallback: Gemini ────────────────────────────────────────────
   if (!responseText) {
     try {
       responseText = await callGeminiWithRotation(async (client) => {
@@ -309,11 +590,20 @@ async function runScriptGeneration(prompt: string, systemInstruction: string, db
     } catch (err: any) {
       logger.error({ err: err?.message }, "[script] Gemini failed");
       lastError = err;
+
+      // Last-resort fallbacks in order
       if (textProvider !== "nvidia-stepfun") {
         try {
           responseText = await generateTextNvidia(prompt, systemInstruction, schema);
         } catch (nvErr: any) {
-          logger.error({ err: nvErr?.message }, "[script] NVIDIA last-resort also failed");
+          logger.warn({ err: nvErr?.message }, "[script] NVIDIA last-resort failed");
+        }
+      }
+      if (!responseText && textProvider !== "alibaba-qwen") {
+        try {
+          responseText = await generateTextAlibaba(prompt, systemInstruction, schema, alibabaModel);
+        } catch (aliErr: any) {
+          logger.warn({ err: aliErr?.message }, "[script] Alibaba last-resort failed");
         }
       }
     }
@@ -481,10 +771,33 @@ router.post("/generate-documentary-script", async (req, res) => {
   }
 });
 
+// POST /api/status
+router.get("/status", (_req, res) => {
+  try {
+    const db = readDb();
+    const keys: ApiKeyInfo[] = db.settings?.apiKeys || [];
+    const envKey = (process.env.GEMINI_API_KEY || "").trim();
+    const activeCount = envKey
+      ? keys.length + 1
+      : keys.filter((k) => k.status === "active" || k.status === "waiting").length;
+    const totalCount = envKey ? keys.length + 1 : keys.length;
+    res.json({
+      ok: activeCount > 0,
+      envKeyPresent: !!envKey,
+      activeKeys: activeCount,
+      totalKeys: totalCount,
+      keys: keys.map((k) => ({ id: k.id, label: k.label, status: k.status, errorReason: k.errorReason })),
+      textProvider: db.settings?.textProvider || "google-gemini",
+    });
+  } catch {
+    res.status(500).json({ error: "فشل جلب الحالة" });
+  }
+});
+
 // POST /api/generate-audio-segment
 router.post("/generate-audio-segment", async (req, res) => {
   try {
-    const { text, voiceName, speed, pitch } = req.body;
+    const { text, voiceName, speed, pitch, tone } = req.body;
     if (!text) return res.status(400).json({ error: "النص مطلوب لتوليد الصوت" });
 
     // Resolve voice profile → actual Gemini voice name
@@ -492,7 +805,20 @@ router.post("/generate-audio-segment", async (req, res) => {
     const profile = VOICE_PROFILES[profileKey];
     const geminiVoice = profile ? profile.voiceName : (voiceName || "Charon");
 
-    const speechText = `انطق العبارة التالية باللهجة الحوارية الطبيعية المشوقة: ${text}`;
+    // Tone-aware TTS instruction
+    const toneMap: Record<string, string> = {
+      normal:   "بنبرة حوارية طبيعية وعفوية",
+      excited:  "بنبرة حماسية ومتحمسة جداً",
+      dramatic: "بنبرة درامية انفعالية عميقة",
+      whisper:  "بصوت همس هادئ ومنخفض جداً",
+      happy:    "بنبرة مرحة وخفيفة الظل",
+      serious:  "بنبرة رصينة ومحترمة",
+      angry:    "بنبرة غاضبة ومتوترة",
+      sad:      "بنبرة حزينة وعاطفية",
+    };
+    const toneKey = (tone || "normal").toLowerCase().trim();
+    const toneInstr = toneMap[toneKey] || toneMap.normal;
+    const speechText = `انطق العبارة التالية ${toneInstr}: ${text}`;
 
     let base64Audio = "";
     let lastError: any = null;
@@ -532,6 +858,20 @@ router.post("/generate-audio-segment", async (req, res) => {
     } catch (err: any) {
       lastError = err;
       req.log.warn({ err: err?.message }, "[audio] TTS failed");
+    }
+
+    // ── Fallback: Alibaba CosyVoice v2 TTS ───────────────────────────────────
+    if (!base64Audio) {
+      const db2 = readDb();
+      if (db2.settings?.alibabaTtsEnabled && db2.settings?.alibabaApiKey?.trim()) {
+        try {
+          base64Audio = await generateAudioAlibaba(text, profileKey, speed || 1.0, toneKey);
+          req.log.info({ voice: profileKey }, "[audio] CosyVoice v2 (Alibaba) succeeded");
+        } catch (aliErr: any) {
+          req.log.warn({ err: aliErr?.message }, "[audio] Alibaba CosyVoice failed");
+          lastError = lastError || aliErr;
+        }
+      }
     }
 
     if (!base64Audio) {
@@ -576,6 +916,19 @@ router.post("/generate-cover", async (req, res) => {
     } catch (err: any) {
       lastError = err;
       req.log.warn({ err: err?.message }, "[cover] Image generation failed, using SVG fallback");
+    }
+
+    // ── Fallback: Alibaba Wanx2.1-T2I ────────────────────────────────────────
+    if (!base64Image) {
+      const db2 = readDb();
+      if (db2.settings?.alibabaImageEnabled && db2.settings?.alibabaApiKey?.trim()) {
+        try {
+          base64Image = await generateCoverAlibaba(prompt);
+          req.log.info("[cover] Alibaba Wanx2.1 image succeeded");
+        } catch (aliErr: any) {
+          req.log.warn({ err: aliErr?.message }, "[cover] Alibaba Wanx failed, using SVG");
+        }
+      }
     }
 
     if (!base64Image) {

@@ -1,0 +1,458 @@
+
+Free Quota Usage Overview
+86
+Total Number of Models
+Sufficient quota
+84
+Models with over 50% used
+0
+Models with over 80% used
+0
+Models with no free quota
+2
+Top 3 models whose free quota is running out
+0%
+qwen-max
+Remaining 995,821 / Total 1,000,000
+0%
+qwen3-coder-plus
+Remaining 998,818 / Total 1,000,000
+0%
+qwen-turbo
+Remaining 999,948 / Total 1,000,000
+All Models
+Model Code	
+Remaining Free Quota
+Expiration Time
+Status
+Actions
+qwen3.5-122b-a10b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-vl-ocr-2025-11-20
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-plus
+Remaining1,000,000/Total1,000,000
+2026/08/31
+On	
+Free Quota Only
+qwen3-vl-235b-a22b-thinking
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-2025-07-28
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-max
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-plus-2026-02-15
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-max
+Remaining995,821/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-mt-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-235b-a22b-thinking-2507
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-30b-a3b-thinking
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+glm-5.1
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-max-preview
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-max-preview
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-32b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-397b-a17b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-plus-2025-09-23
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-vl-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+deepseek-v3.2
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-next
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-35b-a3b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+deepseek-v4-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-30b-a3b-thinking-2507
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-plus-2025-09-23
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-latest
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-max-2026-01-23
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-480b-a35b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-8b-thinking
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-plus
+Remaining998,818/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+wan2.2-kf2v-flash
+Remaining50/Total50
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-2025-09-11
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-flash-2026-01-22
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-max-preview
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-flash-2025-10-15
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-flash-2026-02-23
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-max-2026-05-20
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-vl-max
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-plus-2026-05-26
+Remaining1,000,000/Total1,000,000
+2026/08/31
+On	
+Free Quota Only
+qwen3-vl-30b-a3b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-8b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-235b-a22b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-30b-a3b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-27b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-235b-a22b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus
+Remaining1,000,000/Total1,000,000
+2026/07/01
+On	
+Free Quota Only
+qwen-turbo
+Remaining999,948/Total1,000,000
+2026/07/01
+On	
+Free Quota Only
+qwen-mt-lite
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-flash-2026-04-16
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qvq-max
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-next-80b-a3b-thinking
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-27b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-max-2026-05-17
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-30b-a3b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-mt-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-14b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-8b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-max-2025-09-23
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-character
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+deepseek-v4-pro
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-flash-2025-07-28
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-flash-character
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-vl-plus-2025-12-19
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-2025-04-28
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-mt-turbo
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-30b-a3b-instruct-2507
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-flash
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-35b-a3b
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-flash-2025-07-28
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-2025-07-14
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-235b-a22b-instruct-2507
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwq-plus
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.6-plus-2026-04-02
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-coder-plus-2025-07-22
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.5-plus-2026-04-20
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3.7-max
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-vl-ocr
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen3-next-80b-a3b-instruct
+Remaining1,000,000/Total1,000,000
+2026/08/30
+On	
+Free Quota Only
+qwen-plus-character-ja
+No free quota
+-
+Not Supported
+-
+qwen-plus-2025-01-25
+No free quota
+-
+Not Supported
+-

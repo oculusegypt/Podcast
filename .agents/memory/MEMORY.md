@@ -1,0 +1,2 @@
+- [Audio persistence pattern](audio-persistence.md) — pcmToWav must return data URL not blob URL for audio to survive page reloads
+- [Tone-aware TTS](tone-tts.md) — TTS endpoint accepts tone field; backend maps it to Arabic voice instructions before sending to Gemini

@@ -60,6 +60,11 @@ export interface AppSettings {
   soundFxVolume: number;
   showAgentLogs: boolean;
   apiKeys: ApiKeyInfo[];
-  textProvider: "google-gemini" | "nvidia-stepfun";
+  textProvider: "google-gemini" | "nvidia-stepfun" | "alibaba-qwen";
   nvidiaApiKey: string;
+  // Alibaba Cloud (DashScope)
+  alibabaApiKey: string;
+  alibabaTextModel: string;
+  alibabaTtsEnabled: boolean;
+  alibabaImageEnabled: boolean;
 }

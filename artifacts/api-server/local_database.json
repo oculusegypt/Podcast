@@ -11,45 +11,22 @@
     "customApiKey": "",
     "apiKeys": [
       {
-        "id": "key_1780369073836",
-        "key": "AIzaSyCPltwMUflmxyTer64pX9eHLPYnWa2W4Qk",
+        "id": "key_1780369860290",
+        "key": "AQ.Ab8RN6IOKj3Cz62NPXfrzggX00qET8nvhJ7M-UxCnq-fxOH5zw",
         "status": "active",
         "label": "مفتاح 1",
-        "errorReason": ""
-      },
-      {
-        "id": "key_1780369094268",
-        "key": "AIzaSyCcwLIcqXYfSFEOhoM8i9PLLivw8a2YZS0",
-        "status": "waiting",
-        "label": "مفتاح 2",
-        "errorReason": ""
-      },
-      {
-        "id": "key_1780369120460",
-        "key": "AIzaSyD-xSNg6StX99n0OfOh8s7NGynxkbURk18",
-        "status": "waiting",
-        "label": "مفتاح 3",
-        "errorReason": ""
-      },
-      {
-        "id": "key_1780369140068",
-        "key": "AIzaSyCSapHS1N7Dw5eN86xAVWtd02taWu8Ia40",
-        "status": "waiting",
-        "label": "مفتاح 4",
-        "errorReason": ""
-      },
-      {
-        "id": "key_1780369154380",
-        "key": "AQ.Ab8RN6J68og0Od5FxujCVCHxSXzcA3SajmW6d7zh7Tk_lYXeKg",
-        "status": "waiting",
-        "label": "مفتاح 5",
-        "errorReason": ""
+        "errorReason": "",
+        "failCount": 0
       }
     ],
     "nvidiaApiKey": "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",
-    "textProvider": "google-gemini",
+    "textProvider": "nvidia-stepfun",
     "soundFxVolume": 0.5,
-    "showAgentLogs": true
+    "showAgentLogs": true,
+    "alibabaApiKey": "",
+    "alibabaTextModel": "qwen3-max",
+    "alibabaTtsEnabled": false,
+    "alibabaImageEnabled": false
   },
   "projects": []
 }

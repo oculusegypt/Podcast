@@ -20,10 +20,10 @@
       }
     ],
     "nvidiaApiKey": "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",
-    "textProvider": "nvidia-stepfun",
+    "textProvider": "alibaba-qwen",
     "soundFxVolume": 0.5,
     "showAgentLogs": true,
-    "alibabaApiKey": "",
+    "alibabaApiKey": "sk-ws-H.HRLREX.Lmxb.MEYCIQDSYN_wZzIxe3pI-YssZpUityUxT_UBffGg6QInTOd0LQIhAIBASRD4pfpnbBTY9pNE6Gbl5XuOJufQwemANndr3TOF",
     "alibabaTextModel": "qwen3-max",
     "alibabaTtsEnabled": false,
     "alibabaImageEnabled": false
